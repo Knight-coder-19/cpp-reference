@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ Moderne — Concepts & Design Patterns</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --surface2:  #22263a;
+      --border:    #2e3250;
+      --accent:    #7c83f5;
+      --accent2:   #56cfe1;
+      --warn:      #f4a261;
+      --text:      #e2e4f0;
+      --muted:     #8b90b8;
+      --radius:    10px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── Layout ── */
+    .layout { display: flex; min-height: 100vh; }
+
+    nav {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 2rem 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    nav .logo {
+      padding: 0 1.5rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: .03em;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    nav .section-label {
+      padding: .4rem 1.5rem;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: .8rem;
+    }
+
+    nav a {
+      display: block;
+      padding: .4rem 1.5rem .4rem 2rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .85rem;
+      border-left: 2px solid transparent;
+      transition: color .15s, border-color .15s, background .15s;
+    }
+
+    nav a:hover { color: var(--text); background: var(--surface2); }
+    nav a.active { color: var(--accent); border-left-color: var(--accent); background: var(--surface2); }
+
+    main {
+      flex: 1;
+      padding: 3rem 4rem;
+      max-width: 940px;
+    }
+
+    /* ── Header ── */
+    .page-title { font-size: 2.2rem; font-weight: 800; color: var(--accent); margin-bottom: .4rem; }
+    .page-sub   { color: var(--muted); margin-bottom: 3rem; font-size: .95rem; }
+
+    /* ── Sections ── */
+    .chapter {
+      margin-bottom: 1.5rem;
+      padding-top: 1rem;
+    }
+
+    .chapter-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent2);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: .6rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem 1.8rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: .5rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .badge {
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      padding: .15rem .5rem;
+      border-radius: 4px;
+      background: var(--surface2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .card p { color: var(--muted); margin-bottom: 1rem; }
+    .card p:last-child { margin-bottom: 0; }
+
+    /* ── Code ── */
+    pre {
+      margin: 1rem 0 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .82rem;
+    }
+
+    pre code.hljs { border-radius: 8px; padding: 1.1rem 1.4rem; }
+
+    /* ── Callout ── */
+    .callout {
+      display: flex;
+      gap: .8rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--radius);
+      padding: .9rem 1.1rem;
+      margin-top: 1rem;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .callout.info  { border-left-color: var(--accent2); }
+    .callout.tip   { border-left-color: #a8d8a8; }
+    .callout .icon { font-size: 1rem; flex-shrink: 0; margin-top: .1rem; }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; margin-top: 1rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+    }
+
+    th {
+      background: var(--surface2);
+      color: var(--accent);
+      font-weight: 600;
+      padding: .6rem 1rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+
+    td {
+      padding: .55rem 1rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      vertical-align: top;
+    }
+
+    td code {
+      background: var(--surface2);
+      padding: .1rem .35rem;
+      border-radius: 4px;
+      font-size: .8rem;
+      color: var(--accent2);
+    }
+
+    tr:hover td { background: var(--surface2); }
+
+    /* ── Inline code ── */
+    p code, li code {
+      background: var(--surface2);
+      padding: .1rem .35rem;
+      border-radius: 4px;
+      font-size: .83rem;
+      color: var(--accent2);
+    }
+
+    /* ── Rule ── */
+    .rule {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2.5rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <nav id="sidebar">
+    <div class="logo">⚙ C++ Moderne</div>
+
+    <div class="section-label">Concepts fondamentaux</div>
+    <a href="#raii">RAII</a>
+    <a href="#ownership">Ownership & Smart Pointers</a>
+    <a href="#move">Move Semantics</a>
+    <a href="#wrapper">Wrapper</a>
+    <a href="#fifo-lifo">FIFO / LIFO</a>
+    <a href="#templates">Templates</a>
+    <a href="#lambda">Lambdas & Closures</a>
+    <a href="#rule-of-five">Règle des 5 / 0</a>
+    <a href="#const">Const & Constexpr</a>
+    <a href="#iterateurs">Itérateurs</a>
+
+    <div class="section-label">Design Patterns</div>
+    <div class="section-label" style="color:var(--accent);font-size:.7rem;">Création</div>
+    <a href="#singleton">Singleton</a>
+    <a href="#factory">Factory Method</a>
+    <a href="#builder">Builder</a>
+
+    <div class="section-label" style="color:var(--accent);font-size:.7rem;">Structure</div>
+    <a href="#adapter">Adapter</a>
+    <a href="#proxy">Proxy</a>
+    <a href="#composite">Composite</a>
+    <a href="#decorator">Decorator</a>
+
+    <div class="section-label" style="color:var(--accent);font-size:.7rem;">Comportement</div>
+    <a href="#strategy">Strategy</a>
+    <a href="#observer">Observer</a>
+    <a href="#command">Command</a>
+    <a href="#state">State</a>
+    <a href="#template-method">Template Method</a>
+
+    <div class="section-label">C++ Moderne</div>
+    <a href="#modern-cpp">Outils C++11–C++23</a>
+  </nav>
+
+  <!-- ── Content ── -->
+  <main>
+    <h1 class="page-title">C++ Moderne</h1>
+    <p class="page-sub">Concepts fondamentaux & Design Patterns — avec exemples idiomatiques C++11 à C++23</p>
+
+    <!-- ════════════════════════════════════════
+         CONCEPTS FONDAMENTAUX
+    ════════════════════════════════════════ -->
+    <section class="chapter" id="concepts">
+      <h2 class="chapter-title">Concepts fondamentaux</h2>
+
+      <!-- RAII -->
+      <div class="card" id="raii">
+        <div class="card-title">RAII <span class="badge">Resource Acquisition Is Initialization</span></div>
+        <p>
+          Principe selon lequel la durée de vie d'une ressource (mémoire, fichier, mutex, socket…)
+          est liée à la durée de vie d'un objet C++. La ressource est acquise dans le constructeur
+          et libérée dans le destructeur — automatiquement, même en cas d'exception.
+        </p>
+        <p>
+          C'est le fondement de la gestion mémoire sûre en C++ moderne : pas de <code>delete</code>
+          manuel, pas de fuite.
+        </p>
+        <pre><code class="language-cpp">// Sans RAII : risque de fuite si une exception survient
+FILE* f = fopen("data.txt", "r");
+// ... (si exception ici → fclose jamais appelé)
+fclose(f);
+
+// Avec RAII : le destructeur garantit la fermeture
+class FileGuard {
+    FILE* f_;
+public:
+    explicit FileGuard(const char* path, const char* mode)
+        : f_(fopen(path, mode)) {
+        if (!f_) throw std::runtime_error("Impossible d'ouvrir le fichier");
+    }
+    ~FileGuard() { if (f_) fclose(f_); }
+
+    // Interdire la copie, autoriser le move
+    FileGuard(const FileGuard&) = delete;
+    FileGuard& operator=(const FileGuard&) = delete;
+
+    FILE* get() const { return f_; }
+};
+
+// Usage : le fichier se ferme à la sortie du scope, quoi qu'il arrive
+{
+    FileGuard g("data.txt", "r");
+    // utilisation de g.get()...
+} // ← fclose() appelé ici automatiquement</code></pre>
+        <div class="callout info">
+          <span class="icon">💡</span>
+          <span>La bibliothèque standard applique RAII partout : <code>std::unique_ptr</code>,
+          <code>std::lock_guard</code>, <code>std::fstream</code>, <code>std::vector</code>…
+          Vous n'avez presque jamais besoin d'écrire votre propre garde.</span>
+        </div>
+      </div>
+
+      <!-- Ownership & Smart Pointers -->
+      <div class="card" id="ownership">
+        <div class="card-title">Ownership &amp; Smart Pointers</div>
+        <p>
+          L'<em>ownership</em> (propriété) détermine quel objet est responsable de libérer une
+          ressource. Les smart pointers encodent cette propriété dans le type et automatisent la
+          libération (RAII).
+        </p>
+        <pre><code class="language-cpp">// unique_ptr — propriété exclusive, pas de copie
+std::unique_ptr&lt;int&gt; a = std::make_unique&lt;int&gt;(42);
+std::unique_ptr&lt;int&gt; b = std::move(a); // a devient null, b possède la valeur
+
+// shared_ptr — propriété partagée par comptage de références
+std::shared_ptr&lt;std::string&gt; s1 = std::make_shared&lt;std::string&gt;("hello");
+std::shared_ptr&lt;std::string&gt; s2 = s1; // compteur = 2
+// libération quand le dernier shared_ptr est détruit
+
+// weak_ptr — observation sans propriété (évite les cycles)
+std::weak_ptr&lt;std::string&gt; w = s1;
+if (auto locked = w.lock()) {      // lock() retourne un shared_ptr ou nullptr
+    std::cout &lt;&lt; *locked &lt;&lt; '\n'; // "hello"
+}</code></pre>
+        <div class="callout">
+          <span class="icon">⚠️</span>
+          <span>Préférez <code>unique_ptr</code> par défaut. N'utilisez <code>shared_ptr</code>
+          que si plusieurs propriétaires sont réellement nécessaires — le comptage de références
+          a un coût et peut cacher des cycles de références.</span>
+        </div>
+      </div>
+
+      <!-- Move Semantics -->
+      <div class="card" id="move">
+        <div class="card-title">Move Semantics <span class="badge">C++11</span></div>
+        <p>
+          La sémantique de déplacement permet de <em>transférer</em> les ressources d'un objet
+          temporaire (rvalue) sans copie coûteuse. Le constructeur de déplacement "vole" les données
+          de la source, laissant celle-ci dans un état valide mais indéterminé.
+        </p>
+        <pre><code class="language-cpp">class Buffer {
+    std::vector&lt;uint8_t&gt; data_;
+public:
+    explicit Buffer(size_t n) : data_(n, 0) {}
+
+    // Constructeur de copie — duplique les données (coûteux)
+    Buffer(const Buffer& other) : data_(other.data_) {}
+
+    // Constructeur de déplacement — vole les données (O(1))
+    Buffer(Buffer&& other) noexcept : data_(std::move(other.data_)) {}
+
+    // Opérateur de déplacement
+    Buffer& operator=(Buffer&& other) noexcept {
+        data_ = std::move(other.data_);
+        return *this;
+    }
+};
+
+Buffer a(1'000'000);          // alloue 1 Mo
+Buffer b = std::move(a);      // déplacement : 0 copie, a.data_ est vide
+std::vector&lt;Buffer&gt; vec;
+vec.push_back(std::move(b));  // déplace dans le vecteur</code></pre>
+        <div class="callout info">
+          <span class="icon">💡</span>
+          <span><code>std::move</code> ne déplace rien en soi : il caste en rvalue reference,
+          signalant que l'objet peut être "volé". Le déplacement effectif a lieu dans le
+          constructeur/opérateur de déplacement.</span>
+        </div>
+      </div>
+
+      <!-- Wrapper -->
+      <div class="card" id="wrapper">
+        <div class="card-title">Wrapper (Encapsuleur)</div>
+        <p>
+          Un wrapper est une classe qui encapsule une ressource ou un type existant pour lui
+          ajouter une interface plus sûre, plus commode, ou conforme à RAII. Il "enveloppe" sans
+          changer la logique sous-jacente.
+        </p>
+        <pre><code class="language-cpp">// Wrapper RAII autour d'un descripteur SDL
+struct SDLWindow {
+    SDL_Window* ptr_;
+
+    SDLWindow(const char* title, int w, int h)
+        : ptr_(SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED,
+                                SDL_WINDOWPOS_CENTERED, w, h, 0)) {
+        if (!ptr_) throw std::runtime_error(SDL_GetError());
+    }
+
+    ~SDLWindow() { SDL_DestroyWindow(ptr_); }
+
+    // Non copiable
+    SDLWindow(const SDLWindow&) = delete;
+    SDLWindow& operator=(const SDLWindow&) = delete;
+
+    SDL_Window* get() const { return ptr_; }
+    // Conversion implicite optionnelle
+    operator SDL_Window*() const { return ptr_; }
+};
+
+// Wrapper utilitaire autour d'un int pour lui donner du sens
+struct Port {
+    explicit Port(uint16_t n) : value(n) {
+        if (n == 0) throw std::invalid_argument("Port 0 invalide");
+    }
+    uint16_t value;
+};
+
+Port p(8080);   // clair et type-safe
+// Port p2(-1); // ne compile pas (uint16_t)</code></pre>
+        <div class="callout tip">
+          <span class="icon">✅</span>
+          <span>Un bon wrapper suit le principe de <em>zéro overhead</em> : il ne coûte rien
+          à l'exécution par rapport à l'utilisation directe de la ressource brute.</span>
+        </div>
+      </div>
+
+      <!-- FIFO / LIFO -->
+      <div class="card" id="fifo-lifo">
+        <div class="card-title">FIFO &amp; LIFO <span class="badge">Structures de données</span></div>
+        <p>
+          <strong>FIFO</strong> (<em>First In, First Out</em>) — le premier élément inséré est le
+          premier sorti. Modélise une file d'attente.<br/>
+          <strong>LIFO</strong> (<em>Last In, First Out</em>) — le dernier élément inséré est le
+          premier sorti. Modélise une pile.
+        </p>
+        <pre><code class="language-cpp">#include &lt;queue&gt;
+#include &lt;stack&gt;
+#include &lt;deque&gt;
+
+// ── FIFO : std::queue ──────────────────────────
+std::queue&lt;std::string&gt; taches;
+taches.push("tâche A");
+taches.push("tâche B");
+taches.push("tâche C");
+
+while (!taches.empty()) {
+    std::cout &lt;&lt; taches.front() &lt;&lt; '\n'; // A, puis B, puis C
+    taches.pop();
+}
+
+// ── LIFO : std::stack ─────────────────────────
+std::stack&lt;int&gt; historique;
+historique.push(1);
+historique.push(2);
+historique.push(3);
+
+while (!historique.empty()) {
+    std::cout &lt;&lt; historique.top() &lt;&lt; '\n'; // 3, puis 2, puis 1
+    historique.pop();
+}
+
+// ── Cas d'usage réel : évaluation d'expressions ─
+// LIFO est utilisé pour parser des expressions mathématiques,
+// gérer les appels de fonctions (call stack), DFS, undo/redo…
+
+// ── Priority Queue (file à priorité) ──────────
+std::priority_queue&lt;int&gt; pq;
+pq.push(5); pq.push(1); pq.push(3);
+std::cout &lt;&lt; pq.top(); // 5 — le plus grand en tête</code></pre>
+        <div class="table-wrap">
+          <table>
+            <tr>
+              <th>Conteneur STL</th><th>Structure</th><th>Accès principal</th><th>Complexité push/pop</th>
+            </tr>
+            <tr><td><code>std::queue</code></td><td>FIFO</td><td><code>front()</code> / <code>back()</code></td><td>O(1)</td></tr>
+            <tr><td><code>std::stack</code></td><td>LIFO</td><td><code>top()</code></td><td>O(1)</td></tr>
+            <tr><td><code>std::deque</code></td><td>Double-ended</td><td><code>front()</code> / <code>back()</code></td><td>O(1)</td></tr>
+            <tr><td><code>std::priority_queue</code></td><td>Tas (heap)</td><td><code>top()</code></td><td>O(log n)</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Templates -->
+      <div class="card" id="templates">
+        <div class="card-title">Templates <span class="badge">Généricité</span></div>
+        <p>
+          Les templates permettent d'écrire du code paramétré par un type ou une valeur, résolu
+          à la <em>compilation</em>. Zéro overhead à l'exécution, contrairement aux solutions
+          basées sur <code>void*</code> ou l'héritage.
+        </p>
+        <pre><code class="language-cpp">// ── Template de fonction ───────────────────────
+template&lt;typename T&gt;
+T clamp(T value, T lo, T hi) {
+    return value &lt; lo ? lo : (value &gt; hi ? hi : value);
+}
+
+int   a = clamp(15, 0, 10);     // 10
+float b = clamp(0.5f, 0.f, 1.f); // 0.5
+
+// ── Template de classe ─────────────────────────
+template&lt;typename T, std::size_t N&gt;
+class RingBuffer {
+    std::array&lt;T, N&gt; buf_{};
+    std::size_t head_ = 0, size_ = 0;
+public:
+    void push(T val) {
+        buf_[(head_ + size_) % N] = std::move(val);
+        if (size_ &lt; N) ++size_;
+        else head_ = (head_ + 1) % N; // écrase le plus ancien
+    }
+    T pop() {
+        T v = std::move(buf_[head_]);
+        head_ = (head_ + 1) % N; --size_;
+        return v;
+    }
+    bool empty() const { return size_ == 0; }
+    std::size_t size() const { return size_; }
+};
+
+RingBuffer&lt;int, 4&gt; rb;
+rb.push(1); rb.push(2); rb.push(3); rb.push(4);
+rb.push(5); // écrase le 1
+std::cout &lt;&lt; rb.pop(); // 2
+
+// ── Concepts (C++20) — contraintes lisibles ────
+template&lt;typename T&gt;
+    requires std::integral&lt;T&gt;
+T factorial(T n) { return n &lt;= 1 ? 1 : n * factorial(n - 1); }
+</code></pre>
+      </div>
+
+      <!-- Lambdas -->
+      <div class="card" id="lambda">
+        <div class="card-title">Lambdas &amp; Closures <span class="badge">C++11</span></div>
+        <p>
+          Une lambda est une fonction anonyme définie inline. Elle peut <em>capturer</em> des
+          variables de son scope englobant (par copie <code>[=]</code> ou par référence
+          <code>[&amp;]</code>), formant une <em>closure</em>.
+        </p>
+        <pre><code class="language-cpp">// ── Lambda simple ──────────────────────────────
+auto double_val = [](int x) { return x * 2; };
+std::cout &lt;&lt; double_val(5); // 10
+
+// ── Capture par valeur ─────────────────────────
+int threshold = 42;
+auto is_above = [threshold](int x) { return x &gt; threshold; };
+
+// ── Capture par référence ──────────────────────
+int total = 0;
+std::vector&lt;int&gt; nums{1, 2, 3, 4, 5};
+std::for_each(nums.begin(), nums.end(), [&amp;total](int n) { total += n; });
+std::cout &lt;&lt; total; // 15
+
+// ── Lambda générique (C++14) ───────────────────
+auto print = [](const auto&amp; val) { std::cout &lt;&lt; val &lt;&lt; '\n'; };
+print(42);
+print("bonjour");
+print(3.14);
+
+// ── Lambda récursive (C++23 : déducing this) ───
+auto fib = [](this auto self, int n) -&gt; int {
+    return n &lt;= 1 ? n : self(n - 1) + self(n - 2);
+};
+std::cout &lt;&lt; fib(10); // 55
+
+// ── Utilisation avec les algorithmes STL ───────
+std::vector&lt;std::string&gt; mots{"banane", "abricot", "cerise"};
+std::sort(mots.begin(), mots.end(),
+    [](const std::string&amp; a, const std::string&amp; b) { return a &lt; b; });
+// {"abricot", "banane", "cerise"}</code></pre>
+      </div>
+
+      <!-- Règle des 5 / 0 -->
+      <div class="card" id="rule-of-five">
+        <div class="card-title">Règle des 5 et Règle des 0</div>
+        <p>
+          Si une classe gère une ressource brute, elle doit définir les <strong>5 opérations
+          spéciales</strong> explicitement. Sinon (si elle délègue à des types RAII), elle ne
+          doit en définir <strong>aucune</strong> (règle des 0).
+        </p>
+        <pre><code class="language-cpp">// ── Règle des 5 : gestion manuelle d'une ressource ──
+class Buffer {
+    int* data_;
+    size_t size_;
+public:
+    // 1. Constructeur
+    explicit Buffer(size_t n) : data_(new int[n]), size_(n) {}
+
+    // 2. Destructeur
+    ~Buffer() { delete[] data_; }
+
+    // 3. Constructeur de copie
+    Buffer(const Buffer&amp; o) : data_(new int[o.size_]), size_(o.size_) {
+        std::copy(o.data_, o.data_ + size_, data_);
+    }
+
+    // 4. Opérateur d'affectation par copie
+    Buffer&amp; operator=(const Buffer&amp; o) {
+        if (this == &amp;o) return *this;
+        delete[] data_;
+        data_ = new int[o.size_]; size_ = o.size_;
+        std::copy(o.data_, o.data_ + size_, data_);
+        return *this;
+    }
+
+    // 5. Constructeur de déplacement
+    Buffer(Buffer&amp;&amp; o) noexcept : data_(o.data_), size_(o.size_)
+        { o.data_ = nullptr; o.size_ = 0; }
+
+    // 5b. Opérateur d'affectation par déplacement
+    Buffer&amp; operator=(Buffer&amp;&amp; o) noexcept {
+        delete[] data_;
+        data_ = o.data_; size_ = o.size_;
+        o.data_ = nullptr; o.size_ = 0;
+        return *this;
+    }
+};
+
+// ── Règle des 0 : déléguer à des types RAII ─────
+class BetterBuffer {
+    std::vector&lt;int&gt; data_; // vector gère tout
+public:
+    explicit BetterBuffer(size_t n) : data_(n) {}
+    // Aucune des 5 opérations à définir — tout est automatique
+};</code></pre>
+        <div class="callout tip">
+          <span class="icon">✅</span>
+          <span>Préférez toujours la <strong>règle des 0</strong> : composez vos classes
+          avec des membres RAII (<code>vector</code>, <code>unique_ptr</code>…) et laissez
+          le compilateur générer les opérations optimales.</span>
+        </div>
+      </div>
+
+      <!-- Const & Constexpr -->
+      <div class="card" id="const">
+        <div class="card-title">Const &amp; Constexpr</div>
+        <p>
+          <code>const</code> indique qu'une valeur ne peut pas être modifiée après initialisation.
+          <code>constexpr</code> garantit en plus que la valeur est connue à la <em>compilation</em>,
+          permettant des optimisations et l'usage dans des contextes compilés (taille de tableau,
+          template, etc.).
+        </p>
+        <pre><code class="language-cpp">// ── const ──────────────────────────────────────
+const int max_size = 100;
+// max_size = 200; // erreur de compilation
+
+// Pointeur et const — deux choses différentes
+int x = 5;
+const int* p1 = &amp;x;  // pointeur vers int constant : *p1 non modifiable
+int* const p2 = &amp;x;  // pointeur constant : p2 non modifiable, *p2 oui
+const int* const p3 = &amp;x; // les deux non modifiables
+
+// Méthodes const — ne modifient pas l'objet
+class Circle {
+    double radius_;
+public:
+    explicit Circle(double r) : radius_(r) {}
+    double area() const { return 3.14159 * radius_ * radius_; } // const !
+};
+
+// ── constexpr ──────────────────────────────────
+constexpr int square(int n) { return n * n; }
+constexpr int s = square(5); // calculé à la compilation → 25
+
+// Tableau dont la taille est connue à la compilation
+constexpr size_t N = 8;
+std::array&lt;int, N&gt; arr{};  // OK car N est constexpr
+
+// ── consteval (C++20) — obligatoirement à la compilation ──
+consteval int factorial(int n) {
+    return n &lt;= 1 ? 1 : n * factorial(n - 1);
+}
+constexpr int f = factorial(6); // 720 — calculé à la compilation
+// int x = factorial(runtime_val); // erreur : consteval interdit ça</code></pre>
+      </div>
+
+      <!-- Itérateurs -->
+      <div class="card" id="iterateurs">
+        <div class="card-title">Itérateurs</div>
+        <p>
+          Les itérateurs sont une abstraction qui permet de parcourir n'importe quel conteneur
+          STL avec la même interface, indépendamment de la structure interne (tableau, liste,
+          arbre…). Ils sont la colle entre les conteneurs et les algorithmes STL.
+        </p>
+        <pre><code class="language-cpp">// ── Parcours basique ───────────────────────────
+std::vector&lt;int&gt; v{10, 20, 30, 40};
+
+// Forme explicite
+for (auto it = v.begin(); it != v.end(); ++it)
+    std::cout &lt;&lt; *it &lt;&lt; ' ';
+
+// Range-for (sucre syntaxique sur les itérateurs)
+for (int x : v) std::cout &lt;&lt; x &lt;&lt; ' ';
+
+// ── Itérateur inverse ──────────────────────────
+for (auto it = v.rbegin(); it != v.rend(); ++it)
+    std::cout &lt;&lt; *it &lt;&lt; ' '; // 40 30 20 10
+
+// ── Algorithmes STL via itérateurs ────────────
+std::vector&lt;int&gt; src{5, 3, 1, 4, 2};
+std::sort(src.begin(), src.end());            // {1, 2, 3, 4, 5}
+auto it = std::find(src.begin(), src.end(), 3); // itérateur vers 3
+if (it != src.end())
+    std::cout &lt;&lt; "Trouvé à l'index " &lt;&lt; std::distance(src.begin(), it);
+
+// ── Itérateur personnalisé (minimal) ───────────
+class Range {
+    int cur_, end_;
+public:
+    Range(int from, int to) : cur_(from), end_(to) {}
+    Range&amp; begin() { return *this; }
+    Range  end()   const { return Range(end_, end_); }
+    bool operator!=(const Range&amp; o) const { return cur_ != o.cur_; }
+    Range&amp; operator++() { ++cur_; return *this; }
+    int operator*() const { return cur_; }
+};
+
+for (int i : Range(1, 6)) std::cout &lt;&lt; i &lt;&lt; ' '; // 1 2 3 4 5</code></pre>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- ════════════════════════════════════════
+         DESIGN PATTERNS
+    ════════════════════════════════════════ -->
+    <section class="chapter" id="patterns">
+      <h2 class="chapter-title">Design Patterns</h2>
+      <p style="color:var(--muted);margin-bottom:2rem;">
+        Inspirés du <em>Gang of Four</em> (GoF), les patterns se divisent en trois catégories.
+        Le C++ moderne en offre des implémentations plus idiomatiques que les versions Java/OOP classiques.
+      </p>
+
+      <!-- ── CRÉATION ── -->
+      <h3 style="color:var(--accent);font-size:1rem;margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:.07em;">
+        Patterns de Création
+      </h3>
+
+      <div class="card" id="singleton">
+        <div class="card-title">Singleton</div>
+        <p>Garantit une unique instance globale. En C++11+, la variable statique locale est thread-safe par défaut.</p>
+        <pre><code class="language-cpp">class Logger {
+public:
+    static Logger&amp; instance() {
+        static Logger inst; // thread-safe depuis C++11
+        return inst;
+    }
+    void log(const std::string&amp; msg) { std::cout &lt;&lt; msg &lt;&lt; '\n'; }
+private:
+    Logger() = default;
+    Logger(const Logger&amp;) = delete;
+    Logger&amp; operator=(const Logger&amp;) = delete;
+};</code></pre>
+        <div class="callout">
+          <span class="icon">⚠️</span>
+          <span>Le Singleton introduit un état global difficile à tester et à mocker.
+          Préférez l'injection de dépendances quand c'est possible.</span>
+        </div>
+      </div>
+
+      <div class="card" id="factory">
+        <div class="card-title">Factory Method</div>
+        <p>Délègue la création d'objets à des sous-classes ou à une fonction factory, sans exposer <code>new</code> directement.</p>
+        <pre><code class="language-cpp">struct Shape { virtual void draw() const = 0; virtual ~Shape() = default; };
+struct Circle : Shape { void draw() const override { std::cout &lt;&lt; "Circle\n"; } };
+struct Square : Shape { void draw() const override { std::cout &lt;&lt; "Square\n"; } };
+
+class ShapeFactory {
+    using Creator = std::function&lt;std::unique_ptr&lt;Shape&gt;()&gt;;
+    std::unordered_map&lt;std::string, Creator&gt; registry_;
+public:
+    void registerShape(const std::string&amp; name, Creator creator) {
+        registry_[name] = std::move(creator);
+    }
+    std::unique_ptr&lt;Shape&gt; create(const std::string&amp; name) const {
+        auto it = registry_.find(name);
+        if (it == registry_.end()) return nullptr;
+        return it-&gt;second();
+    }
+};
+
+ShapeFactory factory;
+factory.registerShape("circle", [] { return std::make_unique&lt;Circle&gt;(); });
+factory.registerShape("square", [] { return std::make_unique&lt;Square&gt;(); });
+auto s = factory.create("circle");</code></pre>
+      </div>
+
+      <div class="card" id="builder">
+        <div class="card-title">Builder</div>
+        <p>Construit des objets complexes étape par étape via un chaînage de méthodes.</p>
+        <pre><code class="language-cpp">class QueryBuilder {
+    std::string table_, where_, order_;
+public:
+    QueryBuilder&amp; from(std::string t)   { table_ = std::move(t); return *this; }
+    QueryBuilder&amp; where(std::string w)  { where_ = std::move(w); return *this; }
+    QueryBuilder&amp; orderBy(std::string o){ order_ = std::move(o); return *this; }
+
+    std::string build() const {
+        return "SELECT * FROM " + table_ + " WHERE " + where_ + " ORDER BY " + order_;
+    }
+};
+
+auto q = QueryBuilder{}.from("users").where("age &gt; 18").orderBy("name").build();</code></pre>
+      </div>
+
+      <!-- ── STRUCTURELS ── -->
+      <hr class="rule" />
+      <h3 style="color:var(--accent);font-size:1rem;margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:.07em;">
+        Patterns Structurels
+      </h3>
+
+      <div class="card" id="adapter">
+        <div class="card-title">Adapter</div>
+        <p>Convertit l'interface d'une classe existante en une interface attendue par le client.</p>
+        <pre><code class="language-cpp">struct OldPrinter { void printOld(const char* s) { std::puts(s); } };
+
+struct Printer { virtual void print(const std::string&amp; s) = 0; virtual ~Printer() = default; };
+
+struct PrinterAdapter : Printer {
+    OldPrinter old_;
+    void print(const std::string&amp; s) override { old_.printOld(s.c_str()); }
+};</code></pre>
+      </div>
+
+      <div class="card" id="proxy">
+        <div class="card-title">Proxy</div>
+        <p>Fournit un intermédiaire contrôlant l'accès à un objet, utile pour le chargement paresseux ou la gestion de ressources lourdes.</p>
+        <pre><code class="language-cpp">struct Image { virtual void render() = 0; virtual ~Image() = default; };
+
+struct RealImage : Image {
+    RealImage(const std::string&amp; path) { std::cout &lt;&lt; "Loading " &lt;&lt; path &lt;&lt; '\n'; }
+    void render() override { std::cout &lt;&lt; "Rendering\n"; }
+};
+
+struct LazyImage : Image {
+    std::string path_;
+    std::unique_ptr&lt;RealImage&gt; real_;
+
+    LazyImage(std::string path) : path_(std::move(path)) {}
+    void render() override {
+        if (!real_) real_ = std::make_unique&lt;RealImage&gt;(path_);
+        real_-&gt;render();
+    }
+};</code></pre>
+      </div>
+
+      <div class="card" id="composite">
+        <div class="card-title">Composite</div>
+        <p>Organise des objets en arbre pour traiter uniformément les éléments individuels et les compositions.</p>
+        <pre><code class="language-cpp">struct Component { virtual void display(int indent = 0) const = 0; virtual ~Component() = default; };
+
+struct Leaf : Component {
+    std::string name_;
+    Leaf(std::string n) : name_(std::move(n)) {}
+    void display(int i) const override { std::cout &lt;&lt; std::string(i, ' ') &lt;&lt; name_ &lt;&lt; '\n'; }
+};
+
+struct Composite : Component {
+    std::string name_;
+    std::vector&lt;std::unique_ptr&lt;Component&gt;&gt; children_;
+
+    Composite(std::string n) : name_(std::move(n)) {}
+    void add(std::unique_ptr&lt;Component&gt; c) { children_.push_back(std::move(c)); }
+    void display(int i) const override {
+        std::cout &lt;&lt; std::string(i, ' ') &lt;&lt; name_ &lt;&lt; '\n';
+        for (auto&amp; c : children_) c-&gt;display(i + 2);
+    }
+};</code></pre>
+      </div>
+
+      <div class="card" id="decorator">
+        <div class="card-title">Decorator</div>
+        <p>Ajoute dynamiquement des comportements à un objet sans modifier sa classe.</p>
+        <pre><code class="language-cpp">struct TextComponent { virtual std::string render() const = 0; virtual ~TextComponent() = default; };
+
+struct PlainText : TextComponent {
+    std::string text_;
+    PlainText(std::string t) : text_(std::move(t)) {}
+    std::string render() const override { return text_; }
+};
+
+struct BoldDecorator : TextComponent {
+    std::unique_ptr&lt;TextComponent&gt; inner_;
+    BoldDecorator(std::unique_ptr&lt;TextComponent&gt; c) : inner_(std::move(c)) {}
+    std::string render() const override { return "&lt;b&gt;" + inner_-&gt;render() + "&lt;/b&gt;"; }
+};</code></pre>
+      </div>
+
+      <!-- ── COMPORTEMENT ── -->
+      <hr class="rule" />
+      <h3 style="color:var(--accent);font-size:1rem;margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:.07em;">
+        Patterns de Comportement
+      </h3>
+
+      <div class="card" id="strategy">
+        <div class="card-title">Strategy</div>
+        <p>Encapsule une famille d'algorithmes interchangeables. En C++ moderne, <code>std::function</code> évite la hiérarchie de classes.</p>
+        <pre><code class="language-cpp">using SortStrategy = std::function&lt;void(std::vector&lt;int&gt;&amp;)&gt;;
+
+struct Sorter {
+    SortStrategy strategy_;
+    void sort(std::vector&lt;int&gt;&amp; v) { strategy_(v); }
+};
+
+Sorter s;
+s.strategy_ = [](auto&amp; v) { std::sort(v.begin(), v.end()); };
+s.sort(data);</code></pre>
+      </div>
+
+      <div class="card" id="observer">
+        <div class="card-title">Observer</div>
+        <p>Relation un-à-plusieurs : quand un sujet change d'état, tous ses observateurs sont notifiés.</p>
+        <pre><code class="language-cpp">struct Observer { virtual void onEvent(const std::string&amp; e) = 0; virtual ~Observer() = default; };
+
+struct EventBus {
+    std::vector&lt;Observer*&gt; observers_;
+
+    void subscribe(Observer* o) { observers_.push_back(o); }
+    void notify(const std::string&amp; e) {
+        for (auto* o : observers_) o-&gt;onEvent(e);
+    }
+};</code></pre>
+      </div>
+
+      <div class="card" id="command">
+        <div class="card-title">Command</div>
+        <p>Encapsule une action en objet, permettant l'annulation (undo), la file d'attente, ou le logging.</p>
+        <pre><code class="language-cpp">struct Command { virtual void execute() = 0; virtual void undo() = 0; virtual ~Command() = default; };
+
+struct IncrementCommand : Command {
+    int&amp; value_;
+    IncrementCommand(int&amp; v) : value_(v) {}
+    void execute() override { ++value_; }
+    void undo()    override { --value_; }
+};</code></pre>
+      </div>
+
+      <div class="card" id="state">
+        <div class="card-title">State</div>
+        <p>Permet à un objet de changer de comportement selon son état interne.</p>
+        <pre><code class="language-cpp">struct TrafficLight {
+    enum class State { Red, Green, Yellow };
+    State state_ = State::Red;
+
+    void next() {
+        switch (state_) {
+            case State::Red:    state_ = State::Green;  break;
+            case State::Green:  state_ = State::Yellow; break;
+            case State::Yellow: state_ = State::Red;    break;
+        }
+    }
+
+    const char* label() const {
+        switch (state_) {
+            case State::Red:    return "Stop";
+            case State::Green:  return "Go";
+            case State::Yellow: return "Slow down";
+        }
+        return "";
+    }
+};</code></pre>
+      </div>
+
+      <div class="card" id="template-method">
+        <div class="card-title">Template Method</div>
+        <p>Définit le squelette d'un algorithme dans une classe de base, laissant les sous-classes remplir les étapes variables.</p>
+        <pre><code class="language-cpp">struct DataProcessor {
+    void process() {
+        readData();
+        processData();
+        writeData();
+    }
+    virtual void readData()    = 0;
+    virtual void processData() = 0;
+    virtual void writeData()   = 0;
+    virtual ~DataProcessor() = default;
+};
+
+struct CsvProcessor : DataProcessor {
+    void readData()    override { std::cout &lt;&lt; "Reading CSV\n"; }
+    void processData() override { std::cout &lt;&lt; "Processing\n"; }
+    void writeData()   override { std::cout &lt;&lt; "Writing result\n"; }
+};</code></pre>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- ════════════════════════════════════════
+         C++ MODERNE
+    ════════════════════════════════════════ -->
+    <section class="chapter" id="modern-cpp">
+      <h2 class="chapter-title">Spécificités du C++ Moderne (C++11–C++23)</h2>
+
+      <div class="table-wrap">
+        <table>
+          <tr><th>Outil moderne</th><th>Remplace / améliore</th></tr>
+          <tr><td><code>std::unique_ptr</code> / <code>std::shared_ptr</code></td><td>Pointeurs bruts dans les factories (RAII automatique)</td></tr>
+          <tr><td><code>std::function</code></td><td>Hiérarchies Strategy/Command à classe unique</td></tr>
+          <tr><td>Templates &amp; CRTP</td><td>Polymorphisme résolu à la compilation (zéro overhead)</td></tr>
+          <tr><td><code>std::variant</code> + <code>std::visit</code></td><td>Pattern Visitor classique, plus performant et type-safe</td></tr>
+          <tr><td>Lambdas</td><td>Implémentation inline d'Observer ou Command</td></tr>
+          <tr><td>Concepts (C++20)</td><td>Contraintes de templates lisibles, erreurs claires</td></tr>
+          <tr><td><code>std::span</code></td><td>Passage de tableaux sans copie ni ownership</td></tr>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:1.5rem;">
+        <div class="card-title">CRTP — Polymorphisme statique</div>
+        <pre><code class="language-cpp">template &lt;typename Derived&gt;
+struct Animal {
+    void speak() { static_cast&lt;Derived*&gt;(this)-&gt;speakImpl(); }
+};
+
+struct Dog : Animal&lt;Dog&gt; {
+    void speakImpl() { std::cout &lt;&lt; "Woof\n"; }
+};</code></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><code>std::variant</code> à la place du Visitor</div>
+        <pre><code class="language-cpp">using Shape = std::variant&lt;Circle, Square&gt;;
+
+void draw(const Shape&amp; s) {
+    std::visit([](const auto&amp; shape) { shape.draw(); }, s);
+}</code></pre>
+      </div>
+
+      <div class="callout info" style="margin-top:1rem;">
+        <span class="icon">📌</span>
+        <span><strong>Règle générale</strong> : un pattern est un outil, pas une fin en soi.
+        Choisissez-le quand il résout un problème concret, pas pour "bien faire de l'architecture".</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Active sidebar link on scroll
+  const links = document.querySelectorAll('nav a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  document.querySelectorAll('.card[id], .chapter[id], section[id]').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
